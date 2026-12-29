@@ -66,22 +66,27 @@ class _EmployeeForm extends GetView<EmployeeFormController> {
             validator: Validators.email,
           ),
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: controller.department.value,
             decoration: const InputDecoration(labelText: 'Department'),
             items: [
               // An employee may have a department the list does not offer.
               for (final name in {...departments, ?controller.department.value})
-                DropdownMenuItem(value: name, child: Text(name)),
+                DropdownMenuItem(value: name, child: _optionText(name)),
             ],
             onChanged: (value) => controller.department.value = value,
             validator: Validators.required,
           ),
           DropdownButtonFormField<EmployeeStatus>(
+            isExpanded: true,
             initialValue: controller.status.value,
             decoration: const InputDecoration(labelText: 'Status'),
             items: [
               for (final status in EmployeeStatus.values)
-                DropdownMenuItem(value: status, child: Text(status.label)),
+                DropdownMenuItem(
+                  value: status,
+                  child: _optionText(status.label),
+                ),
             ],
             onChanged: (value) => controller.status.value = value!,
           ),
@@ -97,6 +102,9 @@ class _EmployeeForm extends GetView<EmployeeFormController> {
       ),
     ),
   );
+
+  Widget _optionText(String text) =>
+      Text(text, overflow: TextOverflow.ellipsis);
 
   Future<void> _submit(BuildContext context) async {
     if (!Form.of(context).validate()) return;

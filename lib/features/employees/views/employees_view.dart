@@ -5,7 +5,6 @@ import '../../../core/ui/material.dart';
 import '../../../core/widgets/content_width.dart';
 import '../../../core/widgets/loading_view.dart';
 import '../../../core/widgets/message_view.dart';
-import '../../../core/widgets/responsive_layout.dart';
 import '../controllers/employees_controller.dart';
 import '../models/employee.dart';
 import 'widgets/delete_employee.dart';
@@ -17,14 +16,20 @@ import 'widgets/employee_table.dart';
 class EmployeesView extends GetView<EmployeesController> {
   const EmployeesView({super.key});
 
+  /// Narrower than this, the table's columns get too tight to read.
+  static const _tableBreakpoint = 760.0;
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Employees')),
-    floatingActionButton: FloatingActionButton.extended(
-      onPressed: () => _open(AppRoutes.employeeCreate),
-      icon: const Icon(Icons.add),
-      label: const Text('Add employee'),
-    ),
+    // Hidden while typing: in landscape it would cover the filters.
+    floatingActionButton: MediaQuery.viewInsetsOf(context).bottom > 0
+        ? null
+        : FloatingActionButton.extended(
+            onPressed: () => _open(AppRoutes.employeeCreate),
+            icon: const Icon(Icons.add),
+            label: const Text('Add employee'),
+          ),
     body: ContentWidth(
       maxWidth: 1100,
       child: Obx(() {
@@ -42,13 +47,15 @@ class EmployeesView extends GetView<EmployeesController> {
             message: 'Add your first employee to get started.',
           );
         }
-        return Column(
-          children: [
-            const Padding(
+        // The filters scroll with the results: in landscape with the keyboard
+        // open there is no room to keep them fixed.
+        return CustomScrollView(
+          slivers: [
+            const SliverPadding(
               padding: EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: EmployeeFilters(),
+              sliver: SliverToBoxAdapter(child: EmployeeFilters()),
             ),
-            Expanded(child: _results(context, controller.filteredEmployees)),
+            _results(context, controller.filteredEmployees),
           ],
         );
       }),
@@ -57,32 +64,37 @@ class EmployeesView extends GetView<EmployeesController> {
 
   Widget _results(BuildContext context, List<Employee> employees) {
     if (employees.isEmpty) {
-      return MessageView(
-        icon: Icons.search_off,
-        title: 'No matching employees',
-        actionLabel: 'Clear filters',
-        onAction: controller.clearFilters,
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: MessageView(
+          icon: Icons.search_off,
+          title: 'No matching employees',
+          actionLabel: 'Clear filters',
+          onAction: controller.clearFilters,
+        ),
       );
     }
 
-    // The bottom space keeps the last row clear of the floating button.
-    const padding = EdgeInsets.fromLTRB(16, 0, 16, 96);
-    return ResponsiveLayout(
-      mobile: (_) => ListView.separated(
-        padding: padding,
-        itemCount: employees.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 8),
-        itemBuilder: (_, index) => EmployeeCard(
-          employee: employees[index],
-          actions: _actions(context, employees[index]),
-        ),
-      ),
-      desktop: (_) => SingleChildScrollView(
-        padding: padding,
-        child: EmployeeTable(
-          employees: employees,
-          actionsFor: (employee) => _actions(context, employee),
-        ),
+    return SliverPadding(
+      // The bottom space keeps the last row clear of the floating button.
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+      sliver: SliverLayoutBuilder(
+        builder: (context, constraints) =>
+            constraints.crossAxisExtent < _tableBreakpoint
+            ? SliverList.separated(
+                itemCount: employees.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (_, index) => EmployeeCard(
+                  employee: employees[index],
+                  actions: _actions(context, employees[index]),
+                ),
+              )
+            : SliverToBoxAdapter(
+                child: EmployeeTable(
+                  employees: employees,
+                  actionsFor: (employee) => _actions(context, employee),
+                ),
+              ),
       ),
     );
   }

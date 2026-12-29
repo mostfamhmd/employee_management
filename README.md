@@ -59,7 +59,8 @@ flutter test
 ```
 
 They cover the repository, the list controller, and the main user flows through
-the full app against a fake API.
+the full app against a fake API. Every screen is also opened at seven sizes, from
+a small phone to a desktop, at normal and double text size.
 
 ## Architecture
 
@@ -102,7 +103,17 @@ large one would need server-side filtering and pagination.
 | **Details** | **Edit** |
 | ![Details](screenshots/web_details.png) | ![Edit](screenshots/web_edit.png) |
 
-### Mobile layout
+### iOS and Android
+
+| iPhone: list | iPhone: add | Pixel: details | Pixel: delete |
+|---|---|---|---|
+| ![iPhone list](screenshots/ios_list.png) | ![iPhone add](screenshots/ios_add.png) | ![Pixel details](screenshots/android_details.png) | ![Pixel delete](screenshots/android_delete.png) |
+
+| iPhone landscape | Pixel landscape |
+|---|---|
+| ![iPhone landscape](screenshots/ios_landscape.png) | ![Pixel landscape](screenshots/android_landscape.png) |
+
+### Mobile layout in the browser
 
 | List | Details | Add | Validation |
 |---|---|---|---|
