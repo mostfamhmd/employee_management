@@ -1,0 +1,10 @@
+/// The only error type that leaves the network layer.
+class ApiException implements Exception {
+  const ApiException(this.message, {this.statusCode});
+
+  final String message;
+  final int? statusCode;
+
+  @override
+  String toString() => 'ApiException($statusCode): $message';
+}
